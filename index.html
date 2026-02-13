@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerShift · Verbos de cambio</title>
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header y navegación */
+        .app-header {
+            max-width: 1200px;
+            margin: 0 auto 20px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 span {
+            background: linear-gradient(135deg, #ff9f1c, #2ec4b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #475569;
+            margin-bottom: 20px;
+            border-left: 5px solid #f97316;
+            padding-left: 15px;
+            font-size: 1.2rem;
+        }
+
+        /* Barra de progreso y puntos */
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-radius: 40px;
+            padding: 12px 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .points {
+            background: #f1f5f9;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .points i {
+            color: #fbbf24;
+            margin-right: 6px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 15px;
+        }
+
+        .badge {
+            background: #e2e8f0;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: #334155;
+            transition: all 0.2s;
+        }
+
+        .badge.unlocked {
+            background: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #facc15;
+        }
+
+        .badge i {
+            margin-right: 5px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            padding: 10px 22px;
+            border: none;
+            background: transparent;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #64748b;
+        }
+
+        .tab-btn i {
+            margin-right: 8px;
+        }
+
+        .tab-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .tab-btn.active {
+            background: #1e293b;
+            color: white;
+        }
+
+        /* Contenedor principal de módulos */
+        .module-container {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .module {
+            display: none;
+        }
+
+        .module.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Tarjetas de colores (Módulo 1) */
+        .verb-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .card {
+            border-radius: 24px;
+            padding: 25px 15px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 0 rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card i {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .card.ponerse { background: #f97316; }
+        .card.volverse { background: #6b7280; }
+        .card.quedarse { background: #3b82f6; }
+        .card.hacerse { background: #22c55e; }
+        .card.llegar { background: #a855f7; }
+
+        /* Ejercicios */
+        .exercise-box {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .question {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 40px;
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.1s;
+            flex: 1 0 auto;
+            max-width: 200px;
+        }
+
+        .option-btn:hover {
+            border-color: #94a3b8;
+        }
+
+        .option-btn.selected {
+            border-color: #1e293b;
+            background: #1e293b;
+            color: white;
+        }
+
+        .feedback {
+            font-size: 1.1rem;
+            padding: 15px;
+            border-radius: 20px;
+            background: #f1f5f9;
+        }
+
+        .feedback.correct {
+            background: #d9f99d;
+            color: #3f6212;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .next-btn {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* Casos raros */
+        .rare-case {
+            background: #fff7ed;
+            border-left: 8px solid #f97316;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .rare-case h4 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Chatbot */
+        .chat-window {
+            background: #f1f5f9;
+            border-radius: 30px;
+            padding: 20px;
+            min-height: 200px;
+            margin: 20px 0;
+        }
+
+        .chat-message {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 25px;
+            margin-bottom: 15px;
+            max-width: 80%;
+        }
+
+        .chat-message.user {
+            background: #1e293b;
+            color: white;
+            margin-left: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 1rem;
+        }
+
+        .chat-input button {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Zona nativos (videos simulados) */
+        .video-card {
+            display: flex;
+            gap: 20px;
+            background: #f1f5f9;
+            border-radius: 24px;
+            padding: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .video-thumb {
+            width: 160px;
+            height: 90px;
+            background: #334155;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .video-info {
+            flex: 1;
+        }
+
+        .video-info p {
+            margin: 8px 0;
+        }
+
+        .quiz-mini {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .quiz-mini button {
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 30px;
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            .tabs { border-radius: 30px; justify-content: center; }
+            .video-card { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <h1>
+            <i class="fas fa-exchange-alt" style="color:#f97316;"></i> 
+            <span>VerShift</span>
+        </h1>
+        <div class="subtitle">Domina los matices de los verbos de cambio · Nivel B2</div>
+
+        <!-- Barra de progreso y puntos -->
+        <div class="stats-bar">
+            <div class="points" id="pointsDisplay">
+                <i class="fas fa-star"></i> <span id="pointsValue">0</span> puntos
+            </div>
+            <div class="badges" id="badgesList">
+                <span class="badge" id="badgeDoctor"><i class="fas fa-user-md"></i> Doctor</span>
+                <span class="badge" id="badgeEstatua"><i class="fas fa-chess-queen"></i> Estatua</span>
+                <span class="badge" id="badgeCamaleon"><i class="fas fa-chameleon"></i> Camaleón</span>
+            </div>
+        </div>
+
+        <!-- Navegación por pestañas -->
+        <div class="tabs">
+            <button class="tab-btn active" data-module="module1"><i class="fas fa-paint-brush"></i> Semáforo</button>
+            <button class="tab-btn" data-module="module2"><i class="fas fa-flask"></i> Laboratorio</button>
+            <button class="tab-btn" data-module="module3"><i class="fas fa-archive"></i> Casos raros</button>
+            <button class="tab-btn" data-module="module4"><i class="fas fa-robot"></i> Chatbot</button>
+            <button class="tab-btn" data-module="module5"><i class="fas fa-film"></i> Zona nativos</button>
+        </div>
+    </div>
+
+    <!-- Contenedor principal donde se cargan los módulos -->
+    <div class="module-container">
+        <!-- Módulo 1: El semáforo del cambio (teoría visual) -->
+        <div id="module1" class="module active">
+            <h2><i class="fas fa-paint-brush" style="color:#f97316;"></i> El semáforo del cambio</h2>
+            <p style="margin-bottom:20px;">Asocia cada verbo a un color y una emoción. Pasa el ratón por encima (o toca) para ver ejemplos.</p>
+            <div class="verb-cards">
+                <div class="card ponerse">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>ponerse</h3>
+                    <p><strong>🟠 Temporal / Estado</strong><br>Ej: Se puso nervioso al hablar.</p>
+                </div>
+                <div class="card volverse">
+                    <i class="fas fa-user-tie"></i>
+                    <h3>volverse</h3>
+                    <p><strong>⬜ Personalidad (invol.)</strong><br>Ej: Se volvió huraño con los años.</p>
+                </div>
+                <div class="card quedarse">
+                    <i class="fas fa-bed"></i>
+                    <h3>quedarse</h3>
+                    <p><strong>🔵 Resultado / Físico</strong><br>Ej: Se quedó dormido en el sofá.</p>
+                </div>
+                <div class="card hacerse">
+                    <i class="fas fa-seedling"></i>
+                    <h3>hacerse</h3>
+                    <p><strong>🟢 Voluntario / Profesión</strong><br>Ej: Se hizo médico tras estudiar.</p>
+                </div>
+                <div class="card llegar">
+                    <i class="fas fa-rocket"></i>
+                    <h3>llegar a ser</h3>
+                    <p><strong>🟣 Proceso largo / Éxito</strong><br>Ej: Llegó a ser director.</p>
+                </div>
+            </div>
+            <p><i class="fas fa-info-circle"></i> En los siguientes módulos practicarás estos matices.</p>
+        </div>
+
+        <!-- Módulo 2: Laboratorio de contextos (ejercicios) -->
+        <div id="module2" class="module">
+            <h2><i class="fas fa-flask" style="color:#22c55e;"></i> Laboratorio de contextos</h2>
+            <div class="exercise-box" id="exerciseBox">
+                <!-- Se rellena con JS -->
+            </div>
+        </div>
+
+        <!-- Módulo 3: Archivo de casos raros -->
+        <div id="module3" class="module">
+            <h2><i class="fas fa-archive" style="color:#6b7280;"></i> Casos que suelen confundir</h2>
+            <div class="rare-case">
+                <h4>🔸 Hacerse mayor vs Volverse viejo</h4>
+                <p><strong>Hacerse mayor</strong> es un proceso natural (todos nos hacemos mayores). <strong>Volverse viejo</strong> implica un cambio negativo de actitud o aspecto (se volvió viejo de repente).</p>
+            </div>
+            <div class="rare-case">
+                <h4>🔸 Quedarse dormido vs Ponerse a dormir</h4>
+                <p><strong>Quedarse dormido</strong> es el resultado involuntario (me quedé dormido viendo la tele). <strong>Ponerse a dormir</strong> es la acción voluntaria (a las 11 me pongo a dormir).</p>
+            </div>
+            <div class="rare-case">
+                <h4>🔸 Ponerse contento vs Volverse contento</h4>
+                <p><strong>Ponerse contento</strong> es una emoción pasajera. <strong>Volverse contento</strong> no es común; indicaría un cambio de personalidad permanente.</p>
+            </div>
+        </div>
+
+        <!-- Módulo 4: Chatbot "Cambio" -->
+        <div id="module4" class="module">
+            <h2><i class="fas fa-robot" style="color:#3b82f6;"></i> Chatbot Cambio</h2>
+            <div class="chat-window" id="chatWindow">
+                <div class="chat-message bot">
+                    <i class="fas fa-robot"></i> Hola? Escribe una frase usando un verbo de cambio y te ayudaré a mejorarla.
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Ej: 'Mi hermano se hizo enfadado ayer'">
+                <button id="sendChat"><i class="fas fa-paper-plane"></i> Enviar</button>
+            </div>
+        </div>
+
+        <!-- Módulo 5: Zona de nativos (ejemplos reales) -->
+        <div id="module5" class="module">
+            <h2><i class="fas fa-film" style="color:#f97316;"></i> Zona de nativos</h2>
+            <div class="video-card">
+                <div class="video-thumb"><i class="fas fa-play"></i></div>
+                <div class="video-info">
+                    <p><strong>Clip de serie:</strong> "No me hables, que me estoy poniendo nervioso".</p>
+                    <p><em>¿Por qué "ponerse" y no "volverse"?</em></p>
+                    <div class="quiz-mini" id="videoQuiz1">
+                        <button data-video="1" data-opt="temp">Es temporal, nervios del momento</button>
+                        <button data-video="1" data-opt="perm">Es permanente, se volvió nervioso</button>
+                    </div>
+                    <p id="videoFeedback1"></p>
+                </div>
+            </div>
+            <div class="video-card">
+                <div class="video-thumb"><i class="fas fa-play"></i></div>
+                <div class="video-info">
+                    <p><strong>Entrevista:</strong> "Con los años, mi abuelo se volvió muy callado".</p>
+                    <p><em>¿Qué tipo de cambio expresa?</em></p>
+                    <div class="quiz-mini" id="videoQuiz2">
+                        <button data-video="2" data-opt="fisico">Físico (se quedó callado)</button>
+                        <button data-video="2" data-opt="personalidad">Personalidad (un cambio profundo)</button>
+                    </div>
+                    <p id="videoFeedback2"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---- DATOS DE LA APP ----
+            // Puntos e insignias
+            let points = localStorage.getItem('vershift_points') ? parseInt(localStorage.getItem('vershift_points')) : 0;
+            const badges = {
+                doctor: false,
+                estatua: false,
+                camaleon: false
+            };
+
+            // Cargar badges guardados
+            if(localStorage.getItem('vershift_badges')) {
+                const saved = JSON.parse(localStorage.getItem('vershift_badges'));
+                Object.assign(badges, saved);
+            }
+
+            // Actualizar UI de puntos y badges
+            function updateStats() {
+                document.getElementById('pointsValue').innerText = points;
+                localStorage.setItem('vershift_points', points);
+
+                // Badges
+                const badgeDoctor = document.getElementById('badgeDoctor');
+                const badgeEstatua = document.getElementById('badgeEstatua');
+                const badgeCamaleon = document.getElementById('badgeCamaleon');
+                
+                if(badges.doctor) badgeDoctor.classList.add('unlocked'); else badgeDoctor.classList.remove('unlocked');
+                if(badges.estatua) badgeEstatua.classList.add('unlocked'); else badgeEstatua.classList.remove('unlocked');
+                if(badges.camaleon) badgeCamaleon.classList.add('unlocked'); else badgeCamaleon.classList.remove('unlocked');
+
+                localStorage.setItem('vershift_badges', JSON.stringify(badges));
+            }
+
+            // Añadir puntos y comprobar badges
+            function addPoints(p) {
+                points += p;
+                updateStats();
+                checkBadges();
+            }
+
+            // Badges: doctor (5 ejercicios acertados), estatua (acertar 3 de quedarse), camaleón (usar 5 verbos distintos)
+            let exerciseCount = 0;
+            let correctCount = 0;
+            let usedVerbs = new Set();
+
+            function checkBadges() {
+                if(correctCount >= 5 && !badges.doctor) {
+                    badges.doctor = true;
+                    alert('¡Has desbloqueado la insignia Doctor! (5 aciertos)');
+                }
+                // Estatua se otorga si se aciertan 3 ejercicios de "quedarse" (lo comprobaremos en las respuestas)
+                // Camaleón: si se usan 5 verbos distintos (en ejercicios o chatbot)
+                if(usedVerbs.size >= 5 && !badges.camaleon) {
+                    badges.camaleon = true;
+                    alert('¡Insignia Camaleón! Has usado 5 verbos de cambio diferentes.');
+                }
+                updateStats();
+            }
+
+            // ---- MÓDULO 2: EJERCICIOS ----
+            const exercises = [
+                { statement: "Cuando supo que había ganado la lotería, _____ a llorar.", options: ["se puso", "se volvió", "se quedó", "se hizo"], correct: "se puso", hint: "temporal/repentino" },
+                { statement: "Después de vivir solo, mi hermano _____ muy independiente.", options: ["se puso", "se volvió", "se quedó", "se hizo"], correct: "se hizo", hint: "cambio voluntario/adquisición" },
+                { statement: "Con la mala noticia, _____ mudo; no dijo ni una palabra.", options: ["se puso", "se volvió", "se quedó", "se hizo"], correct: "se quedó", hint: "resultado de un estado" },
+                { statement: "El abuelo, con los años, _____ muy amargado; ya no sonríe.", options: ["se puso", "se volvió", "se quedó", "se hizo"], correct: "se volvió", hint: "cambio personalidad permanente" },
+                { statement: "Ella estudió mucho y _____ abogada.", options: ["se puso", "se volvió", "se quedó", "se hizo"], correct: "se hizo", hint: "profesión con esfuerzo" }
+            ];
+
+            let currentEx = 0;
+            let selectedOption = null;
+
+            function loadExercise(index) {
+                const ex = exercises[index];
+                let html = `
+                    <div class="question">${index+1}. ${ex.statement}</div>
+                    <div class="options" id="exerciseOptions">
+                `;
+                ex.options.forEach(opt => {
+                    html += `<button class="option-btn" data-opt="${opt}">${opt}</button>`;
+                });
+                html += `</div>`;
+                html += `<div class="feedback" id="exerciseFeedback"></div>`;
+                html += `<button class="next-btn" id="nextExercise" ${index === exercises.length-1 ? 'disabled style="opacity:0.5;"' : ''}>Siguiente</button>`;
+                document.getElementById('exerciseBox').innerHTML = html;
+
+                // Eventos a los options
+                document.querySelectorAll('#exerciseOptions .option-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        document.querySelectorAll('#exerciseOptions .option-btn').forEach(b => b.classList.remove('selected'));
+                        this.classList.add('selected');
+                        selectedOption = this.dataset.opt;
+                        checkExercise(selectedOption, ex);
+                    });
+                });
+
+                if(index === exercises.length-1) {
+                    const nextBtn = document.getElementById('nextExercise');
+                    if(nextBtn) nextBtn.style.display = 'none';
+                } else {
+                    document.getElementById('nextExercise')?.addEventListener('click', function() {
+                        if(currentEx < exercises.length-1) {
+                            currentEx++;
+                            loadExercise(currentEx);
+                        }
+                    });
+                }
+            }
+
+            function checkExercise(selected, ex) {
+                const feedbackDiv = document.getElementById('exerciseFeedback');
+                if(selected === ex.correct) {
+                    feedbackDiv.className = 'feedback correct';
+                    feedbackDiv.innerHTML = `✅ ¡Correcto! (${ex.hint}) +10 puntos`;
+                    addPoints(10);
+                    correctCount++;
+                    // Añadir verbo usado
+                    usedVerbs.add(selected.split(' ')[1] || selected); // 'se puso' -> 'puso' (simplificado)
+                    checkBadges();
+
+                    // Si el correcto es 'quedarse', suma para badge estatua
+                    if(selected.includes('quedarse') && !badges.estatua) {
+                        // Podríamos contar cuántos aciertos de quedarse (usando localStorage)
+                        let countQuedarse = parseInt(localStorage.getItem('quedarse_count') || '0');
+                        countQuedarse++;
+                        localStorage.setItem('quedarse_count', countQuedarse);
+                        if(countQuedarse >= 3) {
+                            badges.estatua = true;
+                            alert('¡Insignia Estatua! Has acertado 3 ejercicios con "quedarse".');
+                            updateStats();
+                        }
+                    }
+                } else {
+                    feedbackDiv.className = 'feedback incorrect';
+                    feedbackDiv.innerHTML = `❌ Incorrecto. La respuesta correcta es "${ex.correct}". (Pista: ${ex.hint})`;
+                }
+            }
+
+            // Iniciar módulo 2
+            loadExercise(0);
+
+            // ---- MÓDULO 4: CHATBOT ----
+            const chatWindow = document.getElementById('chatWindow');
+            const chatInput = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendChat');
+
+            // Respuestas predefinidas para frases típicas
+            function getBotResponse(userText) {
+                const text = userText.toLowerCase();
+                if(text.includes('hizo enfadado') || text.includes('hizo enfadar')) {
+                    return 'Casi perfecto. Como es repentino, mejor usa "se puso enfadado". ¿Quieres intentarlo de nuevo?';
+                } else if(text.includes('volvió contento')) {
+                    return '"Volverse contento" suena raro, porque es temporal. Prueba con "se puso contento".';
+                } else if(text.includes('quedé enojado')) {
+                    return 'Puedes decir "me quedé enojado" si fue el resultado, pero si fue repentino: "me puse enojado".';
+                } else if(text.includes('se hizo médico')) {
+                    usedVerbs.add('hacerse');
+                    checkBadges();
+                    return 'Excelente uso de "hacerse" para profesión. +5 puntos';
+                } else if(text.includes('se puso')) {
+                    usedVerbs.add('ponerse');
+                    checkBadges();
+                    return 'Bien usado "ponerse" para un cambio temporal. +5 puntos';
+                } else if(text.includes('se volvió')) {
+                    usedVerbs.add('volverse');
+                    checkBadges();
+                    return 'Correcto, "volverse" para cambios de personalidad. +5 puntos';
+                } else if(text.includes('se quedó')) {
+                    usedVerbs.add('quedarse');
+                    checkBadges();
+                    return '"Quedarse" indica resultado, ¡bien! +5 puntos';
+                } else {
+                    return 'Interesante. Asegúrate de que el verbo refleje el matiz correcto. Puedes buscar en el Módulo 1.';
+                }
+            }
+
+            sendBtn.addEventListener('click', function() {
+                const userMsg = chatInput.value.trim();
+                if(!userMsg) return;
+                // Añadir mensaje usuario
+                const userDiv = document.createElement('div');
+                userDiv.className = 'chat-message user';
+                userDiv.innerHTML = userMsg;
+                chatWindow.appendChild(userDiv);
+                chatInput.value = '';
+
+                // Respuesta del bot
+                const botDiv = document.createElement('div');
+                botDiv.className = 'chat-message bot';
+                const reply = getBotResponse(userMsg);
+                botDiv.innerHTML = `<i class="fas fa-robot"></i> ${reply}`;
+                chatWindow.appendChild(botDiv);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+
+                // Si la respuesta incluye +5, añadir puntos
+                if(reply.includes('+5')) {
+                    addPoints(5);
+                }
+            });
+
+            // Permitir enviar con Enter
+            chatInput.addEventListener('keypress', function(e) {
+                if(e.key === 'Enter') sendBtn.click();
+            });
+
+            // ---- MÓDULO 5: VIDEOS ----
+            document.querySelectorAll('[data-video]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const video = this.dataset.video;
+                    const opt = this.dataset.opt;
+                    let feedbackId = 'videoFeedback' + video;
+                    let correct = (video === '1' && opt === 'temp') || (video === '2' && opt === 'personalidad');
+                    const feedbackEl = document.getElementById(feedbackId);
+                    if(correct) {
+                        feedbackEl.innerHTML = '✅ Correcto! +10 puntos';
+                        addPoints(10);
+                    } else {
+                        feedbackEl.innerHTML = '❌ No es correcto. Revisa la explicación del Módulo 1.';
+                    }
+                });
+            });
+
+            // ---- CAMBIO DE PESTAÑAS ----
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const moduleId = this.dataset.module;
+                    document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+                    document.getElementById(moduleId).classList.add('active');
+                });
+            });
+
+            // Inicializar estadísticas
+            updateStats();
+
+            // Cargar badge estatua si ya existía
+            if(localStorage.getItem('quedarse_count') && parseInt(localStorage.getItem('quedarse_count')) >= 3) {
+                badges.estatua = true;
+                updateStats();
+            }
+        })();
+    </script>
+</body>
+</html>
